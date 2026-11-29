@@ -9,8 +9,9 @@
         <outputRelativeToContentRoot value="true" />
         <module name="xxl-job-core" />
         <module name="multidb" />
+        <module name="thinkInSpring" />
         <module name="springbootexperiment" />
-        <module name="application-1" />
+        <module name="SpringBoot-Upgrade" />
         <module name="xxl-job-executor-sample-frameless" />
         <module name="demo" />
         <module name="revierwer" />
@@ -26,11 +27,6 @@
         <module name="xxl-job-executor-sample-springboot" />
       </profile>
     </annotationProcessing>
-    <bytecodeTargetLevel>
-      <module name="ali.cloud-demo" target="1.8" />
-      <module name="CURD" target="1.5" />
-      <module name="service-1-server" target="1.8" />
-    </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
