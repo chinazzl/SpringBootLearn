@@ -3,23 +3,107 @@
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
-    <parent>
-        <groupId>org.springframework.boot</groupId>
-        <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.1</version>
-    </parent>
+
     <groupId>org.simpleTemplate</groupId>
     <artifactId>springBootTemplatte</artifactId>
     <version>1.0-SNAPSHOT</version>
 
     <properties>
-        <!-- Spring Boot 4 的 parent 已定义 java.version 与 maven.compiler.release，
-             此处不要再写 maven.compiler.source/target，避免 release 与 source/target 冲突 -->
         <java.version>17</java.version>
+        <maven.compiler.release>17</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
     </properties>
 
+    <dependencyManagement>
+        <dependencies>
+            <!-- 替代 spring-boot-starter-parent：只导入 Spring Boot 的依赖版本管理。 -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>4.1.1</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- LangChain4j BOM：统一管理 langchain4j 各模块版本。
+                 import scope 必须放在 dependencyManagement 中，放在 dependencies 中不会生效。 -->
+            <dependency>
+                <groupId>dev.langchain4j</groupId>
+                <artifactId>langchain4j-bom</artifactId>
+                <version>1.24.1</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>dev.langchain4j</groupId>
+                <artifactId>langchain4j-community-bom</artifactId>
+                <version>1.24.0-beta34</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+
+            <!-- 以下依赖统一在此管理版本，dependencies 中只声明坐标。 -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
+                <version>3.5.18.1</version>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.fastjson2</groupId>
+                <artifactId>fastjson2</artifactId>
+                <version>2.0.10</version>
+            </dependency>
+            <!-- POI：hutool 5.8.x 的 hutool-poi 按 POI 4.1.2 编译，保持版本对齐。 -->
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi</artifactId>
+                <version>4.1.2</version>
+            </dependency>
+            <dependency>
+                <groupId>org.apache.poi</groupId>
+                <artifactId>poi-ooxml</artifactId>
+                <version>4.1.2</version>
+            </dependency>
+            <dependency>
+                <groupId>com.oracle.database.jdbc</groupId>
+                <artifactId>ojdbc11</artifactId>
+                <version>23.9.0.25.07</version>
+            </dependency>
+            <dependency>
+                <groupId>cn.hutool</groupId>
+                <artifactId>hutool-all</artifactId>
+                <version>5.8.26</version>
+            </dependency>
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>33.4.8-jre</version>
+            </dependency>
+            <dependency>
+                <groupId>org.bouncycastle</groupId>
+                <artifactId>bcprov-jdk18on</artifactId>
+                <version>1.78.1</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
     <dependencies>
+        <!-- 智谱 AI：1.0.0-alpha1 起 langchain4j-zhipu-ai 已迁移到 langchain4j-community，
+             坐标变为 langchain4j-community-zhipu-ai。
+             旧坐标 langchain4j-zhipu-ai:0.36.2 是 0.x 时代产物，
+             它依赖已被移除的 dev.langchain4j.model.chat.ChatLanguageModel，
+             与 LangChain4j 1.x（该类已更名为 ChatModel）不兼容，
+             会报“找不到 ChatLanguageModel 的类文件”。
+             版本由 langchain4j-community-bom 管理，此处不写 version。 -->
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-community-zhipu-ai</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j</artifactId>
+        </dependency>
         <!-- Web：Spring Boot 4 中 spring-boot-starter-web 已废弃，统一用 webmvc -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -52,14 +136,12 @@
         <dependency>
             <groupId>com.baomidou</groupId>
             <artifactId>mybatis-plus-spring-boot4-starter</artifactId>
-            <version>3.5.18.1</version>
         </dependency>
 
         <!-- https://mvnrepository.com/artifact/com.alibaba.fastjson2/fastjson2 -->
         <dependency>
             <groupId>com.alibaba.fastjson2</groupId>
             <artifactId>fastjson2</artifactId>
-            <version>2.0.10</version>
         </dependency>
 
         <!-- MySQL 驱动：旧的 mysql:mysql-connector-java 坐标已废弃，
@@ -70,25 +152,20 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- POI：hutool 5.8.x 的 hutool-poi 是按 POI 4.1.2 编译的，
-             若强行升到 POI 5.x，ExcelUtil/ExcelWriter 运行期会 NoSuchMethodError。
-             这里保持 4.1.2 与 hutool 对齐。 -->
+        <!-- POI：版本由 dependencyManagement 统一控制 -->
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>
-            <version>4.1.2</version>
         </dependency>
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi-ooxml</artifactId>
-            <version>4.1.2</version>
         </dependency>
 
         <!--Oracle 数据库驱动：JDK8 编译产物，JDK17+ 推荐 ojdbc11 -->
         <dependency>
             <groupId>com.oracle.database.jdbc</groupId>
             <artifactId>ojdbc11</artifactId>
-            <version>23.9.0.25.07</version>
         </dependency>
 
         <dependency>
@@ -102,12 +179,10 @@
         <dependency>
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-all</artifactId>
-            <version>5.8.26</version>
         </dependency>
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
-            <version>33.4.8-jre</version>
         </dependency>
 
         <!-- AOP：Spring Boot 4 中 spring-boot-starter-aop 已被移除（Central 上 4.x 返回 404），
@@ -121,7 +196,6 @@
         <dependency>
             <groupId>org.bouncycastle</groupId>
             <artifactId>bcprov-jdk18on</artifactId>
-            <version>1.78.1</version>
         </dependency>
 
         <!-- 数据库口令加密(国密 SM4)，application.yml 中的密文形如 SM4(base64) -->
@@ -133,17 +207,74 @@
     </dependencies>
 
     <build>
+        <!-- 原 spring-boot-starter-parent 提供的插件版本管理，去掉 parent 后需显式声明。 -->
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <version>3.14.1</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-surefire-plugin</artifactId>
+                    <version>3.5.4</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>3.3.1</version>
+                </plugin>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>4.1.1</version>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+            </resource>
+        </resources>
+        <testResources>
+            <testResource>
+                <directory>src/test/resources</directory>
+                <filtering>false</filtering>
+            </testResource>
+        </testResources>
+
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <release>${maven.compiler.release}</release>
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+            </plugin>
             <!-- 生成可执行 fat jar（java -jar 直接启动）；
-                 同时产出 *.jar.original 原始 jar。
-                 未配置时 mvn package 只产出普通 jar，没有 BOOT-INF/ 与 Main-Class，
-                 无法 java -jar 运行。 -->
+                 同时产出 *.jar.original 原始 jar。 -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <mainClass>org.template.TemplateRunner</mainClass>
                 </configuration>
+                <executions>
+                    <execution>
+                        <id>repackage</id>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

@@ -1,5 +1,12 @@
 package org.template;
 
+import com.google.common.collect.Lists;
+import dev.langchain4j.community.model.zhipu.ZhipuAiChatModel;
+import dev.langchain4j.data.message.ChatMessage;
+import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.model.chat.response.ChatResponse;
+import jakarta.annotation.Resource;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.ibatis.session.ExecutorType;
 import org.apache.ibatis.session.SqlSession;
 import org.apache.ibatis.session.SqlSessionFactory;
@@ -22,6 +29,7 @@ import java.util.Map;
  **********************************/
 @ExtendWith(SpringExtension.class)
 @SpringBootTest(classes = TemplateRunner.class)
+@Slf4j
 public class mybatistest {
 
     @Autowired
@@ -29,6 +37,18 @@ public class mybatistest {
 
     @Autowired
     private SqlSessionFactory sqlSessionFactory;
+
+    @Resource
+    ZhipuAiChatModel zhipuAiChatModel;
+
+    @Test
+    public void testSimpleModel(){
+        UserMessage userMessage = UserMessage.from("hello world");
+        // LangChain4j 1.x：generate(List) 已改为 chat(List<ChatMessage>)，返回 ChatResponse
+        ChatResponse chatResponse = zhipuAiChatModel.chat(Lists.newArrayList(userMessage));
+        log.info("chatResponse:{}", chatResponse);
+        log.info("aiMessage:{}", chatResponse.aiMessage().text());
+    }
 
     @Test
     public void testInsert() {
