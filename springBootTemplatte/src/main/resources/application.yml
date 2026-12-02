@@ -9,8 +9,8 @@ spring:
     # 用户名/口令只允许以下两种形态，username/password 都要加密：
     #   SM4(Base64) -> 启动时经国密 SM4 解密（生产唯一允许形态）
     #   明文         -> 仅 sm4.enabled=false 的本地开发允许，生产直接拒绝启动
-    username: SM4(请使用Sm4CryptoTool加密后的用户名密文)
-    password: SM4(请使用Sm4CryptoTool加密后的口令密文)
+    username: root
+    password: password
     hikari:
       connection-timeout: 30000 # 等待连接池分配连接的最大时长（毫秒）
       minimum-idle: 5 # 最小连接数
@@ -55,7 +55,7 @@ mybatis-plus:
 # #  优先级：key-file 非空且存在 -> 用文件，否则用环境变量；密钥材料经 SM3 派生 16 字节 SM4 密钥
 ###########################################################
 sm4:
-  enabled: true # 生产必须 true；false 仅本地开发允许明文
+  enabled: false # 生产必须 true；false 仅本地开发允许明文
   key-env: SM4_KEY # 密钥材料所在环境变量名
   key-file: "" # 如 /run/secrets/sm4.key，为空表示用环境变量
 
