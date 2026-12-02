@@ -65,13 +65,13 @@ public class SecureDataSourceConfig {
             throw new SmCryptoException("spring.datasource.url 未配置，拒绝启动");
         }
 
-        //char[] usernameChars = resolveSecret("spring.datasource.username", usernameRaw, true);
-        //char[] passwordChars = resolveSecret("spring.datasource.password", passwordRaw, true);
+//        char[] usernameChars = resolveSecret("spring.datasource.username", usernameRaw, true);
+//        char[] passwordChars = resolveSecret("spring.datasource.password", passwordRaw, true);
         String username = usernameRaw;
         String password = passwordRaw;
         try {
-            //username = usernameChars == null ? null : new String(usernameChars);
-            //password = passwordChars == null ? null : new String(passwordChars);
+//            username = usernameChars == null ? null : new String(usernameChars);
+//            password = passwordChars == null ? null : new String(passwordChars);
 
             HikariConfig config = new HikariConfig();
             if (driver != null && !driver.isEmpty()) {
@@ -95,12 +95,12 @@ public class SecureDataSourceConfig {
             return ds;
         } finally {
             // 监管第 3 条：初始化后立即将解密变量置空
-            //if (usernameChars != null) {
-            //    Arrays.fill(usernameChars, '\0');
-            //}
-            //if (passwordChars != null) {
-            //    Arrays.fill(passwordChars, '\0');
-            //}
+//            if (usernameChars != null) {
+//                Arrays.fill(usernameChars, '\0');
+//            }
+//            if (passwordChars != null) {
+//                Arrays.fill(passwordChars, '\0');
+//            }
             // username/password 的 String 形态交由 Hikari 持有后，局部引用尽快断开
             username = null;
             password = null;
