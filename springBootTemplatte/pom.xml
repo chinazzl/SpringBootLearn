@@ -89,7 +89,7 @@
     </dependencyManagement>
 
     <dependencies>
-        <!-- 智谱 AI：1.0.0-alpha1 起 langchain4j-zhipu-ai 已迁移到 langchain4j-community，
+        <!-- 智谱 AI：1.0.0-alpha1 起 langchain4j-zhipu-ai 已迁移到 langchain4j-community，ƒ
              坐标变为 langchain4j-community-zhipu-ai。
              旧坐标 langchain4j-zhipu-ai:0.36.2 是 0.x 时代产物，
              它依赖已被移除的 dev.langchain4j.model.chat.ChatLanguageModel，
@@ -99,6 +99,10 @@
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-community-zhipu-ai</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-google-ai-gemini</artifactId>
         </dependency>
         <dependency>
             <groupId>dev.langchain4j</groupId>

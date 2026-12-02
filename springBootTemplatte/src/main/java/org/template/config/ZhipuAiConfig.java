@@ -17,6 +17,8 @@ public class ZhipuAiConfig {
         String apiKey = System.getenv("Z_AI_API_KEY");
         return ZhipuAiChatModel.builder()
                 .apiKey(apiKey)
+                .logRequests(true)
+                .logResponses(true)
                 .model("glm-4-flash")
                 .build();
     }

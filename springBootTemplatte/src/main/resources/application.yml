@@ -63,4 +63,5 @@ logging:
   level:
     root: info
     org.template.mapper: debug
+    dev.langchain4j: debug
 
