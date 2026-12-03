@@ -14,7 +14,7 @@ public class GeminiConfig {
 
     @Bean
     public GoogleAiGeminiChatModel geminiChatModel() {
-        String geminiApiKey = System.getProperty("GEMINI_API_KEY");
+        String geminiApiKey = System.getenv("GEMINI_API_KEY");
         return GoogleAiGeminiChatModel.builder()
                 .apiKey(geminiApiKey)
                 .logRequests(true)
