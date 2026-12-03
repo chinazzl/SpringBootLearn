@@ -3,11 +3,13 @@ package org.template.ai;
 import dev.langchain4j.community.model.zhipu.ZhipuAiChatModel;
 import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.ImageContent;
+import dev.langchain4j.data.message.SystemMessage;
 import dev.langchain4j.data.message.TextContent;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
+import dev.langchain4j.service.AiServices;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.template.TemplateRunner;
 import org.template.config.ai.PersistentChatMemoryStore;
+import org.template.service.Assistant;
 
 /**********************************
  * @author zhang zhao lin
@@ -37,22 +40,49 @@ public class LangChain4Test {
         // 会话记忆功能
         MessageWindowChatMemory chatMemory = MessageWindowChatMemory.builder()
                 .id("12345")
-                .maxMessages(3)
+                .maxMessages(2)
                 .chatMemoryStore(new PersistentChatMemoryStore())
                 .build();
-        UserMessage userMessage = UserMessage.from("hello my name is zzl");
+        SystemMessage systemMessage = SystemMessage.from("你是一名健康专家，主要进行全世界人群对于运动和健康饮食的研究工作");
+        chatMemory.add(systemMessage);
+        UserMessage userMessage = UserMessage.from("你好，我叫ZL，我想要进行减脂，给我定制一个减脂计划");
         chatMemory.add(userMessage);
         // 从memory中进行读取
         AiMessage firstAiMessage = zhipuAiChatModel.chat(chatMemory.messages()).aiMessage();
         log.info("first aiMessage:{}", firstAiMessage.text());
         chatMemory.add(firstAiMessage);
         log.info("from first memory message:{}", chatMemory.messages());
-        UserMessage secondUserMessage = UserMessage.from("what is my name?");
+        UserMessage secondUserMessage = UserMessage.from("我叫什么名字？");
         chatMemory.add(secondUserMessage);
         AiMessage secondAiMessage = zhipuAiChatModel.chat(chatMemory.messages()).aiMessage();
         chatMemory.add(secondAiMessage);
         log.info("model answer message :{}", secondAiMessage.text());
         log.info("from chat memory:{}", chatMemory.messages());
+    }
+
+    /**
+     * 使用AiServices
+     */
+    @Test
+    public void testAiServices() {
+        Assistant assistant = AiServices.builder(Assistant.class)
+                .chatModel(zhipuAiChatModel)
+                .chatMemoryProvider(modelId -> MessageWindowChatMemory
+                        .builder()
+                        .id(modelId)
+                        .maxMessages(10)
+                        .alwaysKeepSystemMessageFirst(true)
+                        .chatMemoryStore(new PersistentChatMemoryStore())
+                        .build()
+                )
+                .build();
+        String chat1 = assistant.chat("user-1","hello! 我叫zl，初次见面，请你介绍一下你自己");
+        log.info("chat1: {}",chat1);
+        String chat2 = assistant.chat("user-1", "我叫什么名字？");
+        log.info("chat2: {}",chat2);
+        //user-2
+        String chat_user2 = assistant.chat("user-2","我叫什么名字？");
+        log.info("chat user2 : {}",chat_user2);
     }
 
     @Test

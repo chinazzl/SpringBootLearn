@@ -1,4 +1,4 @@
-package org.template.service;
+package org.template.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.lang.Pair;
@@ -12,13 +12,11 @@ import org.template.dto.ResultResponse;
 import org.template.dto.TCmdbInfo;
 import org.template.dto.TagFilter;
 import org.template.mapper.TcmdbQueryMapper;
-import org.template.service.impl.BaseService;
-
+import org.template.service.BasicQuery;
 import jakarta.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 

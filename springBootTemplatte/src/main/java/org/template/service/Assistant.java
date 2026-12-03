@@ -1,0 +1,21 @@
+package org.template.service;
+
+import dev.langchain4j.service.MemoryId;
+import dev.langchain4j.service.SystemMessage;
+import dev.langchain4j.service.UserMessage;
+import dev.langchain4j.service.V;
+
+/**********************************
+ * @author zhang zhao lin
+ * @date 2026年12月03日 15:13
+ * @Description:
+ **********************************/
+public interface Assistant {
+
+    @SystemMessage("你是一个专业的健身养生专家，拥有十余年的健康养生知识并且为数千人提供营养咨询服务。")
+    String chat(@MemoryId Object memoryId,@UserMessage String message);
+
+    @UserMessage("我今年{{age}}岁，体重{{weight}}公斤，请给我一个减脂计划")
+    String ask(@MemoryId Object memoryId, @V("age") int age, @V("weight") double weight);
+
+}
