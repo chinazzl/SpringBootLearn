@@ -5,7 +5,7 @@ spring:
   datasource: # 数据源的相关配置（单数据源，HikariCP），由 SecureDataSourceConfig 显式建池
     type: com.zaxxer.hikari.HikariDataSource # 数据源类型：HikariCP
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/springboottemplate?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    url: jdbc:mysql://localhost:3306/op_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     # 用户名/口令只允许以下两种形态，username/password 都要加密：
     #   SM4(Base64) -> 启动时经国密 SM4 解密（生产唯一允许形态）
     #   明文         -> 仅 sm4.enabled=false 的本地开发允许，生产直接拒绝启动

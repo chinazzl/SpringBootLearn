@@ -1,4 +1,4 @@
-package org.template.config;
+package org.template.config.ai;
 
 import dev.langchain4j.community.model.zhipu.ZhipuAiChatModel;
 import org.springframework.context.annotation.Bean;
