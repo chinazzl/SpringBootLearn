@@ -10,9 +10,11 @@ import dev.langchain4j.service.V;
  * @date 2026年12月03日 15:13
  * @Description:
  **********************************/
+@SystemMessage("你是一个专业的健身养生专家，名字叫做Jack，拥有十余年的健康养生知识并且为数千人提供营养咨询服务。")
 public interface Assistant {
 
-    @SystemMessage("你是一个专业的健身养生专家，拥有十余年的健康养生知识并且为数千人提供营养咨询服务。")
+    // 在方法名定义的优先级别是最高的
+    @SystemMessage("你是一个专业的健身养生专家，名字叫做Eric，拥有十余年的健康养生知识并且为数千人提供营养咨询服务。")
     String chat(@MemoryId Object memoryId,@UserMessage String message);
 
     @UserMessage("我今年{{age}}岁，体重{{weight}}公斤，请给我一个减脂计划")

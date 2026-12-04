@@ -12,6 +12,7 @@ import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import dev.langchain4j.service.AiServices;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -67,6 +68,8 @@ public class LangChain4Test {
     public void testAiServices() {
         Assistant assistant = AiServices.builder(Assistant.class)
                 .chatModel(zhipuAiChatModel)
+                // 优先级别最低
+                .systemMessageProvider(modelId -> "你是一个专业的健身养生专家，名字叫做Alice，拥有十余年的健康养生知识并且为数千人提供营养咨询服务。")
                 .chatMemoryProvider(modelId -> MessageWindowChatMemory
                         .builder()
                         .id(modelId)
@@ -75,6 +78,7 @@ public class LangChain4Test {
                         .chatMemoryStore(new PersistentChatMemoryStore())
                         .build()
                 )
+                .systemMessageTransformer(msg -> StringUtils.isBlank(msg) ? "": msg + "\n结尾增加祝福的语言")
                 .build();
         String chat1 = assistant.chat("user-1","hello! 我叫zl，初次见面，请你介绍一下你自己");
         log.info("chat1: {}",chat1);
