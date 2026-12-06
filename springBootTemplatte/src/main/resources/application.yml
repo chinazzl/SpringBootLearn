@@ -33,6 +33,13 @@ spring:
         kafka-client:
           truststore:
             certificate: classpath:kafka-server.cer
+
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      password: zzl_redis
+      database: 0
   kafka:
     bootstrap-servers: 101.200.174.143:9094
     consumer:
