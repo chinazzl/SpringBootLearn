@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Configuration;
 /**
  * @author: zhaolin
  * @Date: 2026/12/1
- * @Description:
+ * @Description: 免费的模型： glm-4.7-flash、GLM-4.6V-Flash（支持视觉推理）、GLM-4.5-Flash、GLM-4.1V-Thinking-Flash（支持视觉推理）
  **/
 @Configuration
 public class ZhipuAiConfig {

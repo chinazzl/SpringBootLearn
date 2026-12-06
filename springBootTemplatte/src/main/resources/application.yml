@@ -27,14 +27,28 @@ spring:
   # #consumer.group-id 必填，否则 @KafkaListener 启动时抛
   # #"No group.id found in consumer config, container properties, or @KafkaListener annotation"
   ###########################################################
+  ssl:
+    bundle:
+      pem:
+        kafka-client:
+          truststore:
+            certificate: classpath:kafka-server.cer
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: 101.200.174.143:9094
     consumer:
-      group-id: springboottemplate-group
+      group-id: zzl-group
       auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    ssl:
+      bundle: kafka-client
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.StringSerializer
+    properties:
+      security.protocol: SASL_SSL
+      sasl.mechanism: SCRAM-SHA-256
+      sasl.jaas.config: 'org.apache.kafka.common.security.scram.ScramLoginModule required username="zzl" password="zzl1qaz!QAZ";'
 
 ############################################################
 # #mybatis-plus 配置

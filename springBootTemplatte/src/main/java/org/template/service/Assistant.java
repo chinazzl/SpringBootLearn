@@ -1,5 +1,6 @@
 package org.template.service;
 
+import dev.langchain4j.model.chat.request.ChatRequestParameters;
 import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.UserMessage;
@@ -19,5 +20,8 @@ public interface Assistant {
 
     @UserMessage("我今年{{age}}岁，体重{{weight}}公斤，请给我一个减脂计划")
     String ask(@MemoryId Object memoryId, @V("age") int age, @V("weight") double weight);
+
+    @UserMessage("食堂的午餐总是高油高盐，我该如何平衡营养和保证热量缺口？")
+    String askLunch(@MemoryId Object memoryId, ChatRequestParameters chatRequestParameters);
 
 }

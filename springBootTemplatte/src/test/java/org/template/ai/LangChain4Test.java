@@ -7,6 +7,7 @@ import dev.langchain4j.data.message.SystemMessage;
 import dev.langchain4j.data.message.TextContent;
 import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
+import dev.langchain4j.model.chat.request.ChatRequestParameters;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import dev.langchain4j.service.AiServices;
@@ -79,16 +80,29 @@ public class LangChain4Test {
                         .build()
                 )
                 .systemMessageTransformer(msg -> StringUtils.isBlank(msg) ? "": msg + "\n结尾增加祝福的语言")
+                .chatRequestTransformer(request -> {
+                    return request.toBuilder()
+                            .modelName("glm-4.7-flash")
+                            .build();
+                })
                 .build();
         String chat1 = assistant.chat("user-1","hello! 我叫zl，初次见面，请你介绍一下你自己");
         log.info("chat1: {}",chat1);
         String chat2 = assistant.chat("user-1", "我叫什么名字？");
         log.info("chat2: {}",chat2);
-        //user-2
+        //user-2 —— user-2无法回答
         String chat_user2 = assistant.chat("user-2","我叫什么名字？");
         log.info("chat user2 : {}",chat_user2);
+        String lunchResp = assistant.askLunch("lunch-1", ChatRequestParameters.builder()
+                .modelName("glm-4.5-flash")
+                .build());
+        log.info("lunchResp : {}", lunchResp);
+
     }
 
+/**
+ * 测试多模态模型
+ */
     @Test
     public void testMultiModel() {
         UserMessage userMessage = UserMessage.from(
