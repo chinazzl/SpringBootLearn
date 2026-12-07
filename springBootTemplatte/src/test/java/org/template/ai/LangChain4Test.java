@@ -1,26 +1,29 @@
 package org.template.ai;
 
 import dev.langchain4j.community.model.zhipu.ZhipuAiChatModel;
-import dev.langchain4j.data.message.AiMessage;
-import dev.langchain4j.data.message.ImageContent;
-import dev.langchain4j.data.message.SystemMessage;
-import dev.langchain4j.data.message.TextContent;
-import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.community.model.zhipu.ZhipuAiStreamingChatModel;
+import dev.langchain4j.data.message.*;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.request.ChatRequestParameters;
 import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import dev.langchain4j.service.AiServices;
+import dev.langchain4j.service.Result;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.template.TemplateRunner;
 import org.template.config.ai.PersistentChatMemoryStore;
+import org.template.enums.Enough;
 import org.template.service.Assistant;
+import org.template.service.PsychologicalAssistant;
+
+import java.util.List;
 
 /**********************************
  * @author zhang zhao lin
@@ -36,6 +39,40 @@ public class LangChain4Test {
     ZhipuAiChatModel zhipuAiChatModel;
     @Resource
     GoogleAiGeminiChatModel geminiChatModel;
+
+    private Assistant assistant;
+    private PsychologicalAssistant psychologicalAssistant;
+
+    @Autowired
+    public void setPsychologicalAssistant(ZhipuAiStreamingChatModel zhipuAiStreamingChatModel) {
+        this.psychologicalAssistant = AiServices.builder(PsychologicalAssistant.class)
+                .streamingChatModel(zhipuAiStreamingChatModel)
+                .build();
+    }
+
+    @Autowired
+    public void setAssistant(ZhipuAiChatModel zhipuAiChatModel) {
+        Assistant assistant = AiServices.builder(Assistant.class)
+                .chatModel(zhipuAiChatModel)
+                // 优先级别最低
+                .systemMessageProvider(modelId -> "你是一个专业的健身养生专家，名字叫做Alice，拥有十余年的健康养生知识并且为数千人提供营养咨询服务。")
+                .chatMemoryProvider(modelId -> MessageWindowChatMemory
+                        .builder()
+                        .id(modelId)
+                        .maxMessages(10)
+                        .alwaysKeepSystemMessageFirst(true)
+                        .chatMemoryStore(new PersistentChatMemoryStore())
+                        .build()
+                )
+                .systemMessageTransformer(msg -> StringUtils.isBlank(msg) ? "": msg + "\n结尾增加祝福的语言")
+                .chatRequestTransformer(request -> {
+                    return request.toBuilder()
+                            .modelName("glm-4.7-flash")
+                            .build();
+                })
+                .build();
+        this.assistant = assistant;
+    }
 
     @Test
     public void testSimpleModel(){
@@ -67,25 +104,6 @@ public class LangChain4Test {
      */
     @Test
     public void testAiServices() {
-        Assistant assistant = AiServices.builder(Assistant.class)
-                .chatModel(zhipuAiChatModel)
-                // 优先级别最低
-                .systemMessageProvider(modelId -> "你是一个专业的健身养生专家，名字叫做Alice，拥有十余年的健康养生知识并且为数千人提供营养咨询服务。")
-                .chatMemoryProvider(modelId -> MessageWindowChatMemory
-                        .builder()
-                        .id(modelId)
-                        .maxMessages(10)
-                        .alwaysKeepSystemMessageFirst(true)
-                        .chatMemoryStore(new PersistentChatMemoryStore())
-                        .build()
-                )
-                .systemMessageTransformer(msg -> StringUtils.isBlank(msg) ? "": msg + "\n结尾增加祝福的语言")
-                .chatRequestTransformer(request -> {
-                    return request.toBuilder()
-                            .modelName("glm-4.7-flash")
-                            .build();
-                })
-                .build();
         String chat1 = assistant.chat("user-1","hello! 我叫zl，初次见面，请你介绍一下你自己");
         log.info("chat1: {}",chat1);
         String chat2 = assistant.chat("user-1", "我叫什么名字？");
@@ -100,6 +118,41 @@ public class LangChain4Test {
 
     }
 
+    /**
+     * 结构化 产出结果
+     */
+    @Test
+    public void testResponseBuilder() {
+        Result<List<String>> result = assistant.askCalorie("葡萄");
+//        boolean beThin = assistant.isBeThin();
+//        Enough enough = assistant.hotEnough();
+//        log.info("热量够吗？{}",enough);
+        log.info("result{}",result);
+    }
+
+
+    /**
+     *
+     * TODO 执行流式输出
+     *  StreamingAssistant assistant = AiServices.builder(StreamingAssistant.class)
+     *         .streamingChatModel(zhipuAiStreamingChatModel)
+     *         .build();
+     *  assistant.chat("user-1", "你好")
+     *         .onPartialResponse(token -> System.out.print(token))
+     *         .onCompleteResponse(response -> System.out.println("\n完成"))
+     *         .onError(Throwable::printStackTrace)
+     *         .start();   // 注意：必须调 start() 才会真正发起请求
+     *  TokenStream onPartialResponse(Consumer<String> partialResponseHandler);
+     *  onPartialResponse —— 文本增量
+     *  onPartialThinking —— 思维链增量（智谱的 Thinking 参数配合这个用）
+     *  onPartialToolCall —— 工具调用参数增量
+     *  onIntermediateResponse / onCompleteResponse —— 中间轮 / 最终轮
+     *  onToolExecuted / beforeToolExecution —— 工具执行生命周期
+     *  onRetrieved —— RAG 检索内容
+     *  onError / ignoreErrors
+     */
+
+
 /**
  * 测试多模态模型
  */
@@ -113,3 +166,5 @@ public class LangChain4Test {
         log.info("response : {}",res);
     }
 }
+
+

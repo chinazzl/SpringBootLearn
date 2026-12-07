@@ -1,6 +1,8 @@
 package org.template.config.ai;
 
 import dev.langchain4j.community.model.zhipu.ZhipuAiChatModel;
+import dev.langchain4j.community.model.zhipu.ZhipuAiStreamingChatModel;
+import dev.langchain4j.model.chat.request.ResponseFormat;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -16,6 +18,18 @@ public class ZhipuAiConfig {
     public ZhipuAiChatModel zhipuAiChatModel() {
         String apiKey = System.getenv("Z_AI_API_KEY");
         return ZhipuAiChatModel.builder()
+                .apiKey(apiKey)
+                .responseFormat(ResponseFormat.JSON)
+                .logRequests(true)
+                .logResponses(true)
+                .model("glm-4-flash")
+                .build();
+    }
+
+    @Bean
+    public ZhipuAiStreamingChatModel zhipuAiStreamingChatModel() {
+        String apiKey = System.getenv("Z_AI_API_KEY");
+        return ZhipuAiStreamingChatModel.builder()
                 .apiKey(apiKey)
                 .logRequests(true)
                 .logResponses(true)
