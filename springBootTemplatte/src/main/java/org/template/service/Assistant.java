@@ -1,5 +1,6 @@
 package org.template.service;
 
+import dev.langchain4j.data.message.Content;
 import dev.langchain4j.model.chat.request.ChatRequestParameters;
 import dev.langchain4j.service.*;
 import org.template.enums.Enough;
@@ -33,5 +34,8 @@ public interface Assistant {
 
     @UserMessage("早上吃了一个茄子包子，一杯豆浆，中午吃了一个豆沙饼，一碗碗杂面，晚上吃了一些葡萄，这一天的热量和营养够吗？")
     Enough hotEnough();
+
+
+    String askSport(Content content);
 
 }

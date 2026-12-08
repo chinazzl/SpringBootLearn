@@ -9,6 +9,7 @@ import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.Result;
+import dev.langchain4j.service.TokenStream;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
@@ -47,6 +48,14 @@ public class LangChain4Test {
     public void setPsychologicalAssistant(ZhipuAiStreamingChatModel zhipuAiStreamingChatModel) {
         this.psychologicalAssistant = AiServices.builder(PsychologicalAssistant.class)
                 .streamingChatModel(zhipuAiStreamingChatModel)
+                .chatMemoryProvider(modelId -> MessageWindowChatMemory
+                        .builder()
+                        .id(modelId)
+                        .maxMessages(10)
+                        .alwaysKeepSystemMessageFirst(true)
+                        .chatMemoryStore(new PersistentChatMemoryStore())
+                        .build()
+                )
                 .build();
     }
 
@@ -133,7 +142,7 @@ public class LangChain4Test {
 
     /**
      *
-     * TODO 执行流式输出
+     * 执行流式输出
      *  StreamingAssistant assistant = AiServices.builder(StreamingAssistant.class)
      *         .streamingChatModel(zhipuAiStreamingChatModel)
      *         .build();
@@ -151,6 +160,23 @@ public class LangChain4Test {
      *  onRetrieved —— RAG 检索内容
      *  onError / ignoreErrors
      */
+    @Test
+    public void streamResponse() throws InterruptedException {
+        TokenStream tokenStream = psychologicalAssistant.askSelf( "脑裂试验是做什么的？");
+        tokenStream.onPartialResponse(System.out::println)
+                .onPartialThinking(System.out::println)
+                // RAG 检索器
+                .onRetrieved(contents -> System.out.println(contents))
+                .onIntermediateResponse(intermediateResponse -> System.out.println(intermediateResponse))
+                .onPartialToolCall(System.out::println)
+                .beforeToolExecution(System.out::println)
+                .onToolExecuted(System.out::println)
+                .onUnmappedRawEvent(System.out::println)
+                .onCompleteResponse(response -> System.out.println("\n完成。" + response))
+                .onError(error -> {throw new RuntimeException(error);})
+                .start();
+        Thread.currentThread().join();
+    }
 
 
 /**
@@ -158,12 +184,24 @@ public class LangChain4Test {
  */
     @Test
     public void testMultiModel() {
-        UserMessage userMessage = UserMessage.from(
-                TextContent.from("Describe the following image"),
-                ImageContent.from("https://gips3.baidu.com/it/u=3886271102,3123389489&fm=3028&app=3028&f=JPEG&fmt=auto?w=1280&h=960")
-        );
-        ChatResponse res = geminiChatModel.chat(userMessage);
-        log.info("response : {}",res);
+        //UserMessage userMessage = UserMessage.from(
+        //        TextContent.from("Describe the following image"),
+        //        ImageContent.from("https://gips3.baidu.com/it/u=3886271102,3123389489&fm=3028&app=3028&f=JPEG&fmt=auto?w=1280&h=960")
+        //);
+        //ChatResponse res = geminiChatModel.chat(userMessage);
+        //log.info("response : {}",res);
+        TextContent content = TextContent.from("请给我一个晚餐食谱");
+        Assistant assistant = AiServices.builder(Assistant.class)
+                .chatModel(zhipuAiChatModel)
+                .chatMemoryProvider(modelId -> MessageWindowChatMemory.builder()
+                        .maxMessages(10)
+                        .id(modelId)
+                        .chatMemoryStore(new PersistentChatMemoryStore())
+                        .alwaysKeepSystemMessageFirst(true)
+                        .build())
+                .build();
+        String resp = assistant.askSport(content);
+        log.info(resp);
     }
 }
 
