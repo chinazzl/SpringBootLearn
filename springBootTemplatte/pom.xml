@@ -85,6 +85,12 @@
                 <artifactId>bcprov-jdk18on</artifactId>
                 <version>1.78.1</version>
             </dependency>
+            <!-- Source: https://mvnrepository.com/artifact/dev.langchain4j/langchain4j-reactor -->
+            <dependency>
+                <groupId>dev.langchain4j</groupId>
+                <artifactId>langchain4j-reactor</artifactId>
+                <version>1.24.1-beta34</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -99,6 +105,10 @@
         <dependency>
             <groupId>dev.langchain4j</groupId>
             <artifactId>langchain4j-community-zhipu-ai</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>dev.langchain4j</groupId>
+            <artifactId>langchain4j-reactor</artifactId>
         </dependency>
         <dependency>
             <groupId>dev.langchain4j</groupId>

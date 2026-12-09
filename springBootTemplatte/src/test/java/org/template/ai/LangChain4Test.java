@@ -23,6 +23,7 @@ import org.template.config.ai.PersistentChatMemoryStore;
 import org.template.enums.Enough;
 import org.template.service.Assistant;
 import org.template.service.PsychologicalAssistant;
+import reactor.core.publisher.Flux;
 
 import java.util.List;
 
@@ -175,6 +176,15 @@ public class LangChain4Test {
                 .onCompleteResponse(response -> System.out.println("\n完成。" + response))
                 .onError(error -> {throw new RuntimeException(error);})
                 .start();
+        Thread.currentThread().join();
+    }
+
+    @Test
+    public void fluxResponse() throws InterruptedException {
+        Flux<String> fluxResp = psychologicalAssistant.askPsychological("ptsd是什么？一般有什么症状？");
+        fluxResp.subscribe(token -> System.out.println(token),
+                error -> System.out.println("请求失败：" + error.getMessage()),
+                () -> System.out.println("\n 回答完成🎉"));
         Thread.currentThread().join();
     }
 

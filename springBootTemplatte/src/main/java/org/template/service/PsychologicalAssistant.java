@@ -4,6 +4,7 @@ import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.SystemMessage;
 import dev.langchain4j.service.TokenStream;
 import dev.langchain4j.service.UserMessage;
+import reactor.core.publisher.Flux;
 
 /**
  * @author: zhaolin
@@ -15,4 +16,7 @@ public interface PsychologicalAssistant {
 
     @UserMessage("{{it}}")
     TokenStream askSelf(String message);
+
+    @UserMessage("{{it}}")
+    Flux<String> askPsychological(String message);
 }
