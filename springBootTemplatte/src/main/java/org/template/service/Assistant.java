@@ -35,6 +35,9 @@ public interface Assistant {
     @UserMessage("早上吃了一个茄子包子，一杯豆浆，中午吃了一个豆沙饼，一碗碗杂面，晚上吃了一些葡萄，这一天的热量和营养够吗？")
     Enough hotEnough();
 
+    @UserMessage("{{it}}")
+    String askBmiUseTools(String msg);
+
 
     String askSport(Content content);
 

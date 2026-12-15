@@ -1,26 +1,25 @@
 package org.template.ai;
 
 import dev.langchain4j.community.model.zhipu.ZhipuAiChatModel;
-import dev.langchain4j.community.model.zhipu.ZhipuAiStreamingChatModel;
-import dev.langchain4j.data.message.*;
+import dev.langchain4j.data.message.AiMessage;
+import dev.langchain4j.data.message.SystemMessage;
+import dev.langchain4j.data.message.TextContent;
+import dev.langchain4j.data.message.UserMessage;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.request.ChatRequestParameters;
-import dev.langchain4j.model.chat.response.ChatResponse;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
 import dev.langchain4j.service.AiServices;
 import dev.langchain4j.service.Result;
 import dev.langchain4j.service.TokenStream;
 import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.commons.lang3.StringUtils;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.template.TemplateRunner;
 import org.template.config.ai.PersistentChatMemoryStore;
-import org.template.enums.Enough;
+import org.template.service.AnimalAssistant;
 import org.template.service.Assistant;
 import org.template.service.PsychologicalAssistant;
 import reactor.core.publisher.Flux;
@@ -41,48 +40,16 @@ public class LangChain4Test {
     ZhipuAiChatModel zhipuAiChatModel;
     @Resource
     GoogleAiGeminiChatModel geminiChatModel;
+    @Resource
+    PersistentChatMemoryStore persistentChatMemoryStore;
 
+    @Resource
     private Assistant assistant;
+    @Resource
     private PsychologicalAssistant psychologicalAssistant;
+    @Resource
+    private AnimalAssistant animalAssistant;
 
-    @Autowired
-    public void setPsychologicalAssistant(ZhipuAiStreamingChatModel zhipuAiStreamingChatModel) {
-        this.psychologicalAssistant = AiServices.builder(PsychologicalAssistant.class)
-                .streamingChatModel(zhipuAiStreamingChatModel)
-                .chatMemoryProvider(modelId -> MessageWindowChatMemory
-                        .builder()
-                        .id(modelId)
-                        .maxMessages(10)
-                        .alwaysKeepSystemMessageFirst(true)
-                        .chatMemoryStore(new PersistentChatMemoryStore())
-                        .build()
-                )
-                .build();
-    }
-
-    @Autowired
-    public void setAssistant(ZhipuAiChatModel zhipuAiChatModel) {
-        Assistant assistant = AiServices.builder(Assistant.class)
-                .chatModel(zhipuAiChatModel)
-                // 优先级别最低
-                .systemMessageProvider(modelId -> "你是一个专业的健身养生专家，名字叫做Alice，拥有十余年的健康养生知识并且为数千人提供营养咨询服务。")
-                .chatMemoryProvider(modelId -> MessageWindowChatMemory
-                        .builder()
-                        .id(modelId)
-                        .maxMessages(10)
-                        .alwaysKeepSystemMessageFirst(true)
-                        .chatMemoryStore(new PersistentChatMemoryStore())
-                        .build()
-                )
-                .systemMessageTransformer(msg -> StringUtils.isBlank(msg) ? "": msg + "\n结尾增加祝福的语言")
-                .chatRequestTransformer(request -> {
-                    return request.toBuilder()
-                            .modelName("glm-4.7-flash")
-                            .build();
-                })
-                .build();
-        this.assistant = assistant;
-    }
 
     @Test
     public void testSimpleModel(){
@@ -140,6 +107,25 @@ public class LangChain4Test {
         log.info("result{}",result);
     }
 
+    /**
+     * 测试Tools
+     */
+    @Test
+    public void testTools() {
+        String s = assistant.askBmiUseTools("我的身高是170cm，体重是69.2kg，今天晚上吃的汉堡，请列出公式计算我的bmi，并且我今天晚上吃的热量是多少？");
+        log.info(s);
+    }
+
+    /**
+     * 测试多态Tools
+     */
+    @Test
+    public void testAnimalTools() {
+        String described = animalAssistant.describeAnimal("狗，狗的名字是sugar，种类是秋田犬");
+        log.info("回答的内容是：{}",described);
+    }
+
+
 
     /**
      *
@@ -167,8 +153,8 @@ public class LangChain4Test {
         tokenStream.onPartialResponse(System.out::println)
                 .onPartialThinking(System.out::println)
                 // RAG 检索器
-                .onRetrieved(contents -> System.out.println(contents))
-                .onIntermediateResponse(intermediateResponse -> System.out.println(intermediateResponse))
+                .onRetrieved(System.out::println)
+                .onIntermediateResponse(System.out::println)
                 .onPartialToolCall(System.out::println)
                 .beforeToolExecution(System.out::println)
                 .onToolExecuted(System.out::println)
