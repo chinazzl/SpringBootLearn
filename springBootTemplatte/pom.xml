@@ -205,6 +205,10 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-aspectj</artifactId>
         </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-restclient</artifactId>
+        </dependency>
 
         <!-- 国密算法(SM2/SM3/SM4)支持：Hutool 的 SM4/SM3 底层同样依赖 BouncyCastle；JDK17 请用 jdk18on -->
         <dependency>

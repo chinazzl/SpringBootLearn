@@ -86,3 +86,10 @@ logging:
     org.template.mapper: debug
     dev.langchain4j: debug
 
+############################################################
+# #医疗图谱 API（a20safe）：key 不写死在代码里，从环境变量注入
+#   实际调用地址：https://api.a20safe.com/api.php?api=60&key=KEY&keyword=keyword
+############################################################
+medical-graph:
+  api-key: ${MEDICAL_GRAPH_API_KEY:eac190d8b34c0e57443b77b44deed248}
+
