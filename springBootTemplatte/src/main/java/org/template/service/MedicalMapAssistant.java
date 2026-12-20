@@ -1,9 +1,6 @@
 package org.template.service;
 
-import dev.langchain4j.service.MemoryId;
-import dev.langchain4j.service.SystemMessage;
-import dev.langchain4j.service.UserMessage;
-import dev.langchain4j.service.V;
+import dev.langchain4j.service.*;
 
 /**********************************
  * @author zhang zhao lin
@@ -19,6 +16,7 @@ public interface MedicalMapAssistant {
 
 
     @UserMessage("{{message}}")
-    String chatRaw(@MemoryId Object memoryId,@V("message") String message);
+    Result<String> chatRaw(@MemoryId Object memoryId,@V("message") String message);
+
 
 }

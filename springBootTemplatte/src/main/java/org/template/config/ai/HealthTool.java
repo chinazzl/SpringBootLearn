@@ -2,15 +2,17 @@ package org.template.config.ai;
 
 import com.alibaba.fastjson2.JSONArray;
 import com.alibaba.fastjson2.JSONObject;
-import dev.langchain4j.agent.tool.P;
+import dev.langchain4j.agent.tool.ReturnBehavior;
 import dev.langchain4j.agent.tool.Tool;
 import dev.langchain4j.agent.tool.ToolMemoryId;
-import dev.langchain4j.service.tool.AiServiceTool;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.template.dto.DiseaseParamDTO;
+
+import java.rmi.RemoteException;
 
 /**********************************
  * @author zhang zhao lin
@@ -31,9 +33,10 @@ public class HealthTool {
         this.apiKey = apiKey;
     }
 
-    @Tool("查询医疗图谱。输入疾病、症状、药品等医学关键词，返回该关键词对应的医学解释。")
+    @Tool(value = "查询医疗图谱。输入疾病、症状、药品等医学关键词，返回该关键词对应的医学解释。",returnBehavior = ReturnBehavior.IMMEDIATE)
     public String searchMedicalGraph(
-            @P(name = "keyword", value = "医学关键词，例如：糖尿病、冠心病、阿司匹林") String keyword,
+//            @P(name = "keyword", value = "医学关键词，例如：糖尿病、冠心病、阿司匹林") String keyword,
+            DiseaseParamDTO diseaseParamDTO,
             @ToolMemoryId Object toolMemoryId) {
         if (StringUtils.isBlank(apiKey)) {
             return "医疗图谱接口未配置 api-key，无法查询";
@@ -46,14 +49,14 @@ public class HealthTool {
                             .path(API_PATH)
                             .queryParam("api", MEDICAL_GRAPH_API)
                             .queryParam("key", apiKey)
-                            .queryParam("keyword", keyword)
+                            .queryParam("keyword", diseaseParamDTO.getKeyword())
                             .build())
                     .retrieve()
                     .body(String.class);
             return extractText(body);
         } catch (Exception e) {
-            log.error("医疗图谱查询失败, keyword={}", keyword, e);
-            return "医疗图谱查询失败：" + e.getMessage();
+            log.error("医疗图谱查询失败, keyword={}", diseaseParamDTO.getKeyword(), e);
+            throw new RuntimeException("远程调用医疗图谱接口失败");
         }
     }
 
@@ -75,5 +78,13 @@ public class HealthTool {
             // 非 JSON 返回，直接返回原文
         }
         return body;
+    }
+
+
+    public String getDisease(String alias) {
+        if ("covid".equalsIgnoreCase(alias)) {
+            return "武汉肺炎";
+        }
+        return "我不知道啊";
     }
 }
