@@ -4,8 +4,10 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Primary;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -55,6 +57,7 @@ public class SecureDataSourceConfig {
     }
 
     @Bean(destroyMethod = "close")
+    @Primary
     public DataSource dataSource() {
         String url = env.getProperty("spring.datasource.url");
         String driver = env.getProperty("spring.datasource.driver-class-name");
@@ -116,7 +119,7 @@ public class SecureDataSourceConfig {
      * 抽象类型声明会让人按具体实现类注入时匹配失败。
      */
     @Bean
-    public DataSourceTransactionManager transactionManager(DataSource dataSource) {
+    public DataSourceTransactionManager transactionManager(@Qualifier("dataSource") DataSource dataSource) {
         return new DataSourceTransactionManager(dataSource);
     }
 

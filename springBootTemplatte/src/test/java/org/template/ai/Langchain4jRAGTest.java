@@ -26,14 +26,13 @@ import java.util.List;
 @Slf4j
 public class Langchain4jRAGTest {
 
-    private static final List<Document> DOCUMENTS = FileSystemDocumentLoader.loadDocumentsRecursively("/Users/zhaolin/IDEA Project/SpringBootLearn/springBootTemplatte/src/main/resources/docs");
 
     @Resource
     GeographyAssistant geographyAssistant;
 
     @Test
     public void testEasyRag() {
-        Result<String> chat = geographyAssistant.chat("北京有什么人文？还要写出读取的是哪个文件，原文是什么");
+        Result<String> chat = geographyAssistant.chat("北京有什么人文？还要写出读取的是哪个文件，文件名是什么？原文是什么？");
         log.info("读取结果：{}",chat.content());
     }
 

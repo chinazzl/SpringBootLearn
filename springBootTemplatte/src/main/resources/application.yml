@@ -21,6 +21,15 @@ spring:
       max-lifetime: 1800000 # 连接的生命时长（毫秒）
       connection-test-query: SELECT 1
 
+  # PostgreSQL + pgvector 向量库独立数据源
+  vector-datasource:
+    jdbc-url: jdbc:postgresql://localhost:5432/myaiapp
+    username: "ai_zzl"
+    password: "1qazxsw2"
+    hikari:
+      pool-name: VectorHikariCP
+      maximum-pool-size: 5
+
   ############################################################
   # #Kafka 配置
   # #Spring Boot 4 的 Kafka 自动配置已拆分到 spring-boot-kafka 模块
