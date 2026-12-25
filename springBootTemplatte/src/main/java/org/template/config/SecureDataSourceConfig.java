@@ -110,6 +110,19 @@ public class SecureDataSourceConfig {
         }
     }
 
+    @Bean(destroyMethod = "close")
+    @Qualifier("vectorDataSource")
+    public HikariDataSource vectorDataSource(Environment env) {
+        HikariConfig config = new HikariConfig();
+        config.setDriverClassName("org.postgresql.Driver");
+        config.setJdbcUrl(env.getProperty("spring.vector-datasource.jdbc-url"));
+        config.setUsername(env.getProperty("spring.vector-datasource.username", ""));
+        config.setPassword(env.getProperty("spring.vector-datasource.password", ""));
+        config.setPoolName(env.getProperty("spring.vector-datasource.hikari.pool-name", "VectorHikariCP"));
+        config.setMaximumPoolSize(env.getProperty("spring.vector-datasource.hikari.maximum-pool-size", Integer.class, 5));
+        return new HikariDataSource(config);
+    }
+
     /**
      * 事务管理器。
      *
