@@ -41,7 +41,7 @@ public class ZhipuAiConfig {
     }
 
     @Bean
-    public EmbeddingModel embeddingModel() {
+    public EmbeddingModel zhipuEmbeddingModel() {
         String apiKey = System.getenv("Z_AI_API_KEY");
         return ZhipuAiEmbeddingModel.builder()
                 .apiKey(apiKey)

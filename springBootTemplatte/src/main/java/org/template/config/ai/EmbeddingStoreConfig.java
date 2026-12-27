@@ -3,8 +3,8 @@ package org.template.config.ai;
 import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import dev.langchain4j.data.document.Document;
+import dev.langchain4j.data.document.Metadata;
 import dev.langchain4j.data.document.loader.FileSystemDocumentLoader;
-import dev.langchain4j.data.document.splitter.DocumentByParagraphSplitter;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
@@ -79,14 +79,16 @@ public class EmbeddingStoreConfig {
     public EmbeddingStoreIngestor embeddingStoreIngestor(EmbeddingModel embeddingModel,
                                                         EmbeddingStore<TextSegment> embeddingStore) {
         return EmbeddingStoreIngestor.builder()
-                .documentSplitter(document -> {
-                    DocumentByParagraphSplitter d = new DocumentByParagraphSplitter(300,30);
-                    return d.split(document);
-                })
+                .documentSplitter(new SegmentExportSplitter())
                 .documentTransformer(document -> {
-                    // TODO
-                    return null;
+                    // 返回 null 会被 Ingestor 当作“过滤掉该文档”，这里原样返回。
+                    // metadata 的 file_name / absolute_directory_path 由 FileSystemDocumentLoader 写入。
+                    return document;
                 })
+                // 生成向量之前，对每个片段做一次加工（改写文本、补充上下文、加 metadata，或者返回 null 过滤掉）。
+                .textSegmentTransformer(segment -> TextSegment.from(
+                        segment.metadata().getString(Document.FILE_NAME) + "\n" + segment.text(),
+                        segment.metadata()))
                 .embeddingModel(embeddingModel)
                 .embeddingStore(embeddingStore)
                 .build();
