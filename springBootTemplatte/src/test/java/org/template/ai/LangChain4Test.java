@@ -5,6 +5,7 @@ import dev.langchain4j.data.message.AiMessage;
 import dev.langchain4j.data.message.SystemMessage;
 import dev.langchain4j.data.message.TextContent;
 import dev.langchain4j.data.message.UserMessage;
+import dev.langchain4j.invocation.InvocationParameters;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.request.ChatRequestParameters;
 import dev.langchain4j.model.googleai.GoogleAiGeminiChatModel;
@@ -25,6 +26,7 @@ import org.template.service.PsychologicalAssistant;
 import reactor.core.publisher.Flux;
 
 import java.util.List;
+import java.util.Map;
 
 /**********************************
  * @author zhang zhao lin
@@ -93,6 +95,13 @@ public class LangChain4Test {
                 .build());
         log.info("lunchResp : {}", lunchResp);
 
+    }
+
+    @Test
+    public void testInvocationParameter() {
+        InvocationParameters parameters = InvocationParameters.from(Map.of("username", "zhang san", "userId", "12234"));
+        Result<String> result = assistant.ask("我的名字是什么？", parameters);
+        log.info("content:{},tokenUsage:{},sources:{}",result.content(),result.tokenUsage(),result.sources());
     }
 
     /**

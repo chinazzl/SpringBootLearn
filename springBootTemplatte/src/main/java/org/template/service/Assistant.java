@@ -1,6 +1,7 @@
 package org.template.service;
 
 import dev.langchain4j.data.message.Content;
+import dev.langchain4j.invocation.InvocationParameters;
 import dev.langchain4j.model.chat.request.ChatRequestParameters;
 import dev.langchain4j.service.*;
 import org.template.enums.Enough;
@@ -40,5 +41,15 @@ public interface Assistant {
 
 
     String askSport(Content content);
+
+    /**
+     * - **最常用的地方确实是 `@Tool`（和 `ToolProvider`）**。
+     * - 如果是**最简单的纯问答接口**（没有 Tools、没有 RAG、没有动态改 SystemMessage、也没有审计/护栏/链路追踪），
+     * 那 `InvocationParameters` **确实用不上**，只留 `@UserMessage`（需要记忆再加个 `@MemoryId`）就够了。
+     * @param message
+     * @param parameters
+     * @return
+     */
+    Result<String> ask(@UserMessage String message, InvocationParameters parameters);
 
 }
