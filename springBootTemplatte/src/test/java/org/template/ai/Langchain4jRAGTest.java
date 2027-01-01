@@ -26,7 +26,9 @@ import org.template.service.GeographyAssistant;
 @Slf4j
 public class Langchain4jRAGTest {
 
-    private static final String QUESTION = "北京有什么人文？还要写出读取的是哪个文件，文件名是什么？原文是什么？";
+    //private static final String QUESTION = "北京有什么人文？还要写出读取的是哪个文件，文件名是什么？原文是什么？";
+    private static final String QUESTION = "批判性思维是什么？" +
+            "仅依据提供的资料回答，写出最有用的原文片段，并注明文件名。若资料为空或不足以回答，请直接说明\"未检索到相关资料\"，不要使用自己的知识补充。\n";
 
     @Resource
     GeographyAssistant geographyAssistant;
@@ -37,14 +39,6 @@ public class Langchain4jRAGTest {
 
     @Test
     public void testEasyRag() {
-        // 1. 先单独看检索器返回了哪些片段、相似度多少（topK 由 maxResults 决定）
-        log.info("===== 检索阶段 =====");
-        for (Content content : contentRetriever.retrieve(new Query(QUESTION))) {
-            TextSegment segment = content.textSegment();
-            Object score = content.metadata().get(ContentMetadata.SCORE);
-            log.info("score={} metadata={} text=\n{}\n", score, segment.metadata().toMap(), segment.text());
-        }
-
         // 2. 再看 AiServices 实际发给模型的来源片段与回答
         log.info("===== 问答阶段 =====");
         Result<String> chat = geographyAssistant.chat(QUESTION);

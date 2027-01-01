@@ -52,6 +52,7 @@ buildNumber.properties
 .claude
 .condex
 .idea
+.agents
 
 
 ### 本地开发专用配置（含 SM4 密文，禁止提交）

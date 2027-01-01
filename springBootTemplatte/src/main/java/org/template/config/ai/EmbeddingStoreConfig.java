@@ -79,7 +79,7 @@ public class EmbeddingStoreConfig {
     public EmbeddingStoreIngestor embeddingStoreIngestor(EmbeddingModel embeddingModel,
                                                         EmbeddingStore<TextSegment> embeddingStore) {
         return EmbeddingStoreIngestor.builder()
-                .documentSplitter(new SegmentExportSplitter())
+                .documentSplitter(new CityDocumentSplitter())
                 .documentTransformer(document -> {
                     // 返回 null 会被 Ingestor 当作“过滤掉该文档”，这里原样返回。
                     // metadata 的 file_name / absolute_directory_path 由 FileSystemDocumentLoader 写入。
